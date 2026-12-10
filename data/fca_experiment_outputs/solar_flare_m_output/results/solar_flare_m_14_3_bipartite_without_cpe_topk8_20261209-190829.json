@@ -1,0 +1,42 @@
+{
+  "config": {
+    "dataset": "solar_flare_m",
+    "input_dir": "C:\\Users\\WSQ\\code\\fca_work\\fca_generated_inputs\\solar_flare_m_input",
+    "output_dir": "C:\\Users\\WSQ\\code\\fca_work\\fca_experiment_outputs",
+    "experiment": "14_3_bipartite_without_cpe",
+    "hidden_channels": 32,
+    "heads": 4,
+    "learning_rate": 0.005,
+    "weight_decay": 0.0005,
+    "epochs": 150,
+    "dropout": 0.5,
+    "seed": 42,
+    "log_every": 1,
+    "cpe_profile_bins": 8,
+    "threshold_pos": 128.0,
+    "threshold_neg": 5000.0,
+    "topk": 8,
+    "edge_tiebreak": "intent",
+    "class_weights": "none",
+    "device": "cuda"
+  },
+  "result": {
+    "dataset": "solar_flare_m",
+    "experiment": "14_3_bipartite_without_cpe",
+    "topk": 8,
+    "seed": 42,
+    "final_train_acc": 0.9459783913565426,
+    "final_val_acc": 0.9602888086642599,
+    "final_test_acc": 0.9605734767025089,
+    "final_test_macro_f1": 0.2449725776965265,
+    "best_val_acc": 0.9602888086642599,
+    "best_val_epoch": 1,
+    "test_acc_at_best_val": 0.946236559139785,
+    "test_macro_f1_at_best_val": 0.19447513812154696,
+    "best_test_acc": 0.96415770609319,
+    "best_test_epoch": 2,
+    "log_dir": "C:\\Users\\WSQ\\code\\fca_work\\fca_experiment_outputs\\solar_flare_m_output\\runs\\solar_flare_m_14_3_bipartite_without_cpe_topk8_20261209-190829",
+    "epoch_metrics_path": "C:\\Users\\WSQ\\code\\fca_work\\fca_experiment_outputs\\solar_flare_m_output\\runs\\solar_flare_m_14_3_bipartite_without_cpe_topk8_20261209-190829\\epoch_metrics.csv",
+    "result_json_path": "C:\\Users\\WSQ\\code\\fca_work\\fca_experiment_outputs\\solar_flare_m_output\\results\\solar_flare_m_14_3_bipartite_without_cpe_topk8_20261209-190829.json"
+  }
+}

@@ -1,0 +1,20 @@
+# Large Java-generated FCA concept / CPE / bipartite inputs (excluded from GitHub)
+data/fca_generated_inputs/*
+!data/fca_generated_inputs/.gitkeep
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.venv/
+venv/
+
+# Jupyter
+.ipynb_checkpoints/
+
+# IDE & OS
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
