@@ -318,6 +318,45 @@ def prepare_chess_kr_vs_kp(raw_root: Path) -> tuple[pd.DataFrame, list[str]]:
     return df, columns
 
 
+def prepare_balance_scale(raw_root: Path) -> tuple[pd.DataFrame, list[str]]:
+    """UCI Balance Scale: 625 rows, 4 discrete attributes (1-5), 3 classes (L/B/R)."""
+    raw_cols = ["class", "left_weight", "left_distance", "right_weight", "right_distance"]
+    df = pd.read_csv(raw_root / "balance_scale" / "balance-scale.data", header=None, names=raw_cols)
+    ordered_cols = ["left_weight", "left_distance", "right_weight", "right_distance", "class"]
+    df = df[ordered_cols]
+    return df, ordered_cols
+
+
+def prepare_house_votes_84(raw_root: Path) -> tuple[pd.DataFrame, list[str]]:
+    """UCI Congressional Voting Records (1984): 435 rows, 16 ternary votes (y/n/abstain), 2 classes."""
+    raw_cols = [
+        "class",
+        "handicapped_infants",
+        "water_project_cost_sharing",
+        "adoption_of_the_budget_resolution",
+        "physician_fee_freeze",
+        "el_salvador_aid",
+        "religious_groups_in_schools",
+        "anti_satellite_test_ban",
+        "aid_to_nicaraguan_contras",
+        "mx_missile",
+        "immigration",
+        "synfuels_corporation_cutback",
+        "education_spending",
+        "superfund_right_to_sue",
+        "crime",
+        "duty_free_exports",
+        "export_administration_act_south_africa",
+    ]
+    df = pd.read_csv(raw_root / "house_votes_84" / "house-votes-84.data", header=None, names=raw_cols)
+    feature_cols = raw_cols[1:]
+    for col in feature_cols:
+        df[col] = df[col].replace("?", "abstain")
+    ordered_cols = feature_cols + ["class"]
+    df = df[ordered_cols]
+    return df, ordered_cols
+
+
 PREPARERS: dict[str, Callable[[Path], tuple[pd.DataFrame, list[str]]]] = {
     "german_credit": prepare_german_credit,
     "adult": prepare_adult,
@@ -325,6 +364,8 @@ PREPARERS: dict[str, Callable[[Path], tuple[pd.DataFrame, list[str]]]] = {
     "cmc": prepare_cmc,
     "credit_approval": prepare_credit_approval,
     "heart_cleveland": prepare_heart_cleveland,
+    "balance_scale": prepare_balance_scale,
+    "house_votes_84": prepare_house_votes_84,
     "chess_kr_vs_kp": prepare_chess_kr_vs_kp,
 }
 
@@ -360,7 +401,16 @@ def main() -> None:
         "--datasets",
         nargs="+",
         choices=list(PREPARERS.keys()),
-        default=["german_credit", "adult", "bank_marketing", "cmc", "credit_approval", "heart_cleveland"],
+        default=[
+            "german_credit",
+            "adult",
+            "bank_marketing",
+            "cmc",
+            "credit_approval",
+            "heart_cleveland",
+            "balance_scale",
+            "house_votes_84",
+        ],
         help="Datasets to preprocess.",
     )
     parser.add_argument(

@@ -40,6 +40,14 @@ DATASET_FILES: dict[str, dict[str, str]] = {
         "processed.cleveland.data": "https://archive.ics.uci.edu/ml/machine-learning-databases/heart-disease/processed.cleveland.data",
         "heart-disease.names": "https://archive.ics.uci.edu/ml/machine-learning-databases/heart-disease/heart-disease.names",
     },
+    "balance_scale": {
+        "balance-scale.data": "https://archive.ics.uci.edu/ml/machine-learning-databases/balance-scale/balance-scale.data",
+        "balance-scale.names": "https://archive.ics.uci.edu/ml/machine-learning-databases/balance-scale/balance-scale.names",
+    },
+    "house_votes_84": {
+        "house-votes-84.data": "https://archive.ics.uci.edu/ml/machine-learning-databases/voting-records/house-votes-84.data",
+        "house-votes-84.names": "https://archive.ics.uci.edu/ml/machine-learning-databases/voting-records/house-votes-84.names",
+    },
 }
 
 

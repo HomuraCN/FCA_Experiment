@@ -6,3 +6,5 @@ bank_marketing,15000,17,16,70,12,no:13245;yes:1755
 cmc,1473,10,9,30,4,no_use:629;short_term:511;long_term:333
 credit_approval,690,16,15,70,15,denied:383;approved:307
 heart_cleveland,303,14,13,43,5,healthy:164;disease:139
+balance_scale,625,5,4,20,5,R:288;L:288;B:49
+house_votes_84,435,17,16,48,3,democrat:267;republican:168

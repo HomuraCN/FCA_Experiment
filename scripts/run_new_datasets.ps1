@@ -1,6 +1,6 @@
 param(
     [string]$WorkRoot = "C:\Users\WSQ\code\fca_work",
-    [string[]]$Datasets = @("german_credit", "adult", "bank_marketing", "cmc", "credit_approval", "heart_cleveland"),
+    [string[]]$Datasets = @("balance_scale", "house_votes_84"),
     [string]$Device = "cuda",
     [string]$CondaEnv = "normal",
     [string]$JavaMaxHeap = "64g",

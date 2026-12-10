@@ -2,7 +2,7 @@
 param(
     [string]$WorkRoot = "C:\Users\WSQ\code\fca_work",
     [string]$DataRoot = "",
-    [string[]]$Datasets = @("german_credit", "adult", "bank_marketing", "cmc", "credit_approval", "heart_cleveland"),
+    [string[]]$Datasets = @("balance_scale", "house_votes_84"),
     [string]$Device = "cuda",
     [string]$CondaEnv = "normal",
     [string]$JavaMaxHeap = "64g",
@@ -50,6 +50,9 @@ $DatasetConfigs = @{
     "cmc"             = @{ LabelColumn = "class";          MinSupClassic = 15;  MinSupPos = 15 }
     "credit_approval" = @{ LabelColumn = "class";          MinSupClassic = 21;  MinSupPos = 21 }
     "heart_cleveland" = @{ LabelColumn = "class";          MinSupClassic = 9;   MinSupPos = 9 }
+    # New pure-categorical non-saturated benchmark datasets
+    "balance_scale"   = @{ LabelColumn = "class";          MinSupClassic = 1;   MinSupPos = 6 }
+    "house_votes_84"  = @{ LabelColumn = "class";          MinSupClassic = 9;   MinSupPos = 9 }
     "chess_kr_vs_kp"  = @{ LabelColumn = "class";          MinSupClassic = 800; MinSupPos = 320 }
 }
 
