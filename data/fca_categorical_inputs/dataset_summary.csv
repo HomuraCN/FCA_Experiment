@@ -1,0 +1,4 @@
+dataset,rows,columns_including_label,feature_columns,onehot_feature_columns,max_feature_value_count,label_counts
+german_credit,1000,21,20,80,10,good:700;bad:300
+adult,48842,13,12,117,42,le_50k:37155;gt_50k:11687
+chess_kr_vs_kp,3196,37,36,73,3,won:1669;nowin:1527
