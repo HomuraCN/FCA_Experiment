@@ -2,7 +2,7 @@
 param(
     [string]$WorkRoot = "C:\Users\WSQ\code\fca_work",
     [string]$DataRoot = "",
-    [string[]]$Datasets = @("german_credit", "adult", "chess_kr_vs_kp"),
+    [string[]]$Datasets = @("german_credit", "adult", "bank_marketing", "cmc", "credit_approval", "heart_cleveland"),
     [string]$Device = "cuda",
     [string]$CondaEnv = "normal",
     [string]$JavaMaxHeap = "64g",
@@ -43,10 +43,14 @@ $DatasetConfigs = @{
     "solar_flare_m"  = @{ LabelColumn = "m_class_flares"; MinSupClassic = 1;   MinSupPos = 14 }
     "nursery"        = @{ LabelColumn = "class";          MinSupClassic = 1;   MinSupPos = 130 }
     "mushroom"       = @{ LabelColumn = "class";          MinSupClassic = 1;   MinSupPos = 406 }
-    # New datasets (both positive and negative lattices use iceberg thresholds; tunable via -MinSupClassic/-MinSupPos)
-    "german_credit"  = @{ LabelColumn = "class";          MinSupClassic = 50;  MinSupPos = 50 }
-    "adult"          = @{ LabelColumn = "class";          MinSupClassic = 200; MinSupPos = 200 }
-    "chess_kr_vs_kp" = @{ LabelColumn = "class";          MinSupClassic = 800; MinSupPos = 320 }
+    # New mixed-type benchmark datasets (both positive and negative lattices use iceberg thresholds; tunable via -MinSupClassic/-MinSupPos)
+    "german_credit"   = @{ LabelColumn = "class";          MinSupClassic = 50;  MinSupPos = 50 }
+    "adult"           = @{ LabelColumn = "class";          MinSupClassic = 200; MinSupPos = 200 }
+    "bank_marketing"  = @{ LabelColumn = "class";          MinSupClassic = 300; MinSupPos = 300 }
+    "cmc"             = @{ LabelColumn = "class";          MinSupClassic = 15;  MinSupPos = 15 }
+    "credit_approval" = @{ LabelColumn = "class";          MinSupClassic = 21;  MinSupPos = 21 }
+    "heart_cleveland" = @{ LabelColumn = "class";          MinSupClassic = 9;   MinSupPos = 9 }
+    "chess_kr_vs_kp"  = @{ LabelColumn = "class";          MinSupClassic = 800; MinSupPos = 320 }
 }
 
 function Invoke-PythonCommand {

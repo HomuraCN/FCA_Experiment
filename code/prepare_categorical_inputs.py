@@ -25,17 +25,33 @@ RAW_ROOT = REPO_ROOT / "data" / "raw_data"
 OUT_ROOT = REPO_ROOT / "data" / "fca_categorical_inputs"
 
 
-def bin_with_cutoffs(series: pd.Series, cutoffs: list[tuple[float, str]], fallback: str) -> pd.Series:
+def bin_with_cutoffs(
+    series: pd.Series,
+    cutoffs: list[tuple[float, str]],
+    fallback: str,
+    *,
+    unknown_label: str = "unknown",
+) -> pd.Series:
     """Map numeric values into ordered interval labels using upper-inclusive cutoffs."""
-    numeric = pd.to_numeric(series, errors="raise")
+    numeric = pd.to_numeric(series, errors="coerce")
 
     def _label(val: float) -> str:
+        if pd.isna(val):
+            return unknown_label
         for upper, name in cutoffs:
             if val <= upper:
                 return name
         return fallback
 
     return numeric.map(_label)
+
+
+def stratified_sample(df: pd.DataFrame, label_col: str, sample_size: int, seed: int) -> pd.DataFrame:
+    if sample_size <= 0 or sample_size >= len(df):
+        return df
+    splitter = StratifiedShuffleSplit(n_splits=1, train_size=sample_size, random_state=seed)
+    sample_idx, _ = next(splitter.split(df, df[label_col]))
+    return df.iloc[sorted(sample_idx)].reset_index(drop=True)
 
 
 def write_standard_dataset(
@@ -127,8 +143,8 @@ def prepare_german_credit(raw_root: Path) -> tuple[pd.DataFrame, list[str]]:
     return df, columns
 
 
-def prepare_adult(raw_root: Path, *, sample_size: int = 10000, seed: int = 42) -> tuple[pd.DataFrame, list[str]]:
-    """UCI Adult Census Income: stratified sample (default 10000 rows), drop fnlwgt & education_num, bin 4 continuous cols."""
+def prepare_adult(raw_root: Path, *, sample_size: int = 20000, seed: int = 42) -> tuple[pd.DataFrame, list[str]]:
+    """UCI Adult Census Income: stratified sample (default 20000 rows), drop fnlwgt & education_num, bin 4 continuous cols."""
     raw_cols = [
         "age",
         "workclass",
@@ -189,14 +205,100 @@ def prepare_adult(raw_root: Path, *, sample_size: int = 10000, seed: int = 42) -
         "ge_50",
     )
     df["class"] = df["class"].map({"<=50K": "le_50k", ">50K": "gt_50k"})
-
-    if sample_size > 0 and sample_size < len(df):
-        splitter = StratifiedShuffleSplit(n_splits=1, train_size=sample_size, random_state=seed)
-        sample_idx, _ = next(splitter.split(df, df["class"]))
-        df = df.iloc[sorted(sample_idx)].reset_index(drop=True)
+    df = stratified_sample(df, "class", sample_size, seed)
 
     kept_columns = [c for c in raw_cols if c not in {"fnlwgt", "education_num"}]
     return df, kept_columns
+
+
+def prepare_bank_marketing(raw_root: Path, *, sample_size: int = 15000, seed: int = 42) -> tuple[pd.DataFrame, list[str]]:
+    """UCI Bank Marketing (bank-full.csv): stratified sample (default 15000 rows), 9 categorical + 7 binned numeric."""
+    path = raw_root / "bank_marketing" / "bank-full.csv"
+    df = pd.read_csv(path, sep=";")
+    df = df.rename(columns={"y": "class"})
+
+    df["age"] = bin_with_cutoffs(df["age"], [(29, "lt_30"), (39, "30_39"), (49, "40_49")], "ge_50")
+    df["balance"] = bin_with_cutoffs(df["balance"], [(0, "le_0"), (499, "1_499"), (1499, "500_1499")], "ge_1500")
+    df["day"] = bin_with_cutoffs(df["day"], [(10, "early"), (20, "mid")], "late")
+    df["duration"] = bin_with_cutoffs(df["duration"], [(100, "le_100s"), (180, "101_180s"), (320, "181_320s")], "gt_320s")
+    df["campaign"] = bin_with_cutoffs(df["campaign"], [(1, "1"), (2, "2"), (4, "3_4")], "ge_5")
+    df["pdays"] = bin_with_cutoffs(df["pdays"], [(-1, "never"), (90, "le_90d"), (180, "91_180d")], "gt_180d")
+    df["previous"] = bin_with_cutoffs(df["previous"], [(0, "zero"), (2, "1_2")], "ge_3")
+
+    df = stratified_sample(df, "class", sample_size, seed)
+    return df, list(df.columns)
+
+
+def prepare_cmc(raw_root: Path) -> tuple[pd.DataFrame, list[str]]:
+    """UCI Contraceptive Method Choice: 1473 rows, 3 classes, 7 discrete + 2 binned numeric."""
+    columns = [
+        "wife_age",
+        "wife_edu",
+        "husband_edu",
+        "num_children",
+        "wife_religion",
+        "wife_working",
+        "husband_occ",
+        "living_index",
+        "media_exposure",
+        "class",
+    ]
+    df = pd.read_csv(raw_root / "cmc" / "cmc.data", header=None, names=columns)
+    df["wife_age"] = bin_with_cutoffs(df["wife_age"], [(25, "le_25"), (32, "26_32"), (39, "33_39")], "ge_40")
+    df["num_children"] = bin_with_cutoffs(df["num_children"], [(0, "0"), (2, "1_2"), (4, "3_4")], "ge_5")
+    df["class"] = df["class"].map({1: "no_use", 2: "long_term", 3: "short_term"})
+    return df, columns
+
+
+def prepare_credit_approval(raw_root: Path) -> tuple[pd.DataFrame, list[str]]:
+    """UCI Credit Approval (crx.data): 690 rows, 9 categorical + 6 binned numeric."""
+    columns = [f"A{i}" for i in range(1, 16)] + ["class"]
+    df = pd.read_csv(raw_root / "credit_approval" / "crx.data", header=None, names=columns, na_values="?")
+
+    for cat_col in ["A1", "A4", "A5", "A6", "A7", "A9", "A10", "A12", "A13"]:
+        df[cat_col] = df[cat_col].fillna("unknown")
+
+    df["A2"] = bin_with_cutoffs(df["A2"], [(22.0, "le_22"), (28.0, "22_28"), (38.0, "28_38")], "gt_38")
+    df["A3"] = bin_with_cutoffs(df["A3"], [(1.0, "le_1"), (3.0, "1_3"), (7.0, "3_7")], "gt_7")
+    df["A8"] = bin_with_cutoffs(df["A8"], [(0.2, "le_0.2"), (1.0, "0.2_1"), (2.6, "1_2.6")], "gt_2.6")
+    df["A11"] = bin_with_cutoffs(df["A11"], [(0.0, "0"), (3.0, "1_3")], "ge_4")
+    df["A14"] = bin_with_cutoffs(df["A14"], [(75.0, "le_75"), (160.0, "76_160"), (280.0, "161_280")], "gt_280")
+    df["A15"] = bin_with_cutoffs(df["A15"], [(0.0, "0"), (100.0, "1_100"), (500.0, "101_500")], "gt_500")
+    df["class"] = df["class"].map({"+": "approved", "-": "denied"})
+    return df, columns
+
+
+def prepare_heart_cleveland(raw_root: Path) -> tuple[pd.DataFrame, list[str]]:
+    """UCI Heart Disease (Cleveland): 303 rows, binary healthy vs disease, 8 discrete + 5 binned numeric."""
+    columns = [
+        "age",
+        "sex",
+        "cp",
+        "trestbps",
+        "chol",
+        "fbs",
+        "restecg",
+        "thalach",
+        "exang",
+        "oldpeak",
+        "slope",
+        "ca",
+        "thal",
+        "class",
+    ]
+    df = pd.read_csv(raw_root / "heart_cleveland" / "processed.cleveland.data", header=None, names=columns, na_values="?")
+
+    df["age"] = bin_with_cutoffs(df["age"], [(44.0, "lt_45"), (54.0, "45_54"), (64.0, "55_64")], "ge_65")
+    df["trestbps"] = bin_with_cutoffs(df["trestbps"], [(119.0, "lt_120"), (139.0, "120_139")], "ge_140")
+    df["chol"] = bin_with_cutoffs(df["chol"], [(199.0, "lt_200"), (239.0, "200_239")], "ge_240")
+    df["thalach"] = bin_with_cutoffs(df["thalach"], [(129.0, "lt_130"), (154.0, "130_154"), (174.0, "155_174")], "ge_175")
+    df["oldpeak"] = bin_with_cutoffs(df["oldpeak"], [(0.0, "0"), (1.0, "0.1_1.0"), (2.0, "1.1_2.0")], "gt_2.0")
+
+    for col in ["sex", "cp", "fbs", "restecg", "exang", "slope", "ca", "thal"]:
+        df[col] = df[col].map(lambda v: "unknown" if pd.isna(v) else str(int(float(v))))
+
+    df["class"] = df["class"].map(lambda v: "healthy" if int(v) == 0 else "disease")
+    return df, columns
 
 
 def prepare_chess_kr_vs_kp(raw_root: Path) -> tuple[pd.DataFrame, list[str]]:
@@ -219,6 +321,10 @@ def prepare_chess_kr_vs_kp(raw_root: Path) -> tuple[pd.DataFrame, list[str]]:
 PREPARERS: dict[str, Callable[[Path], tuple[pd.DataFrame, list[str]]]] = {
     "german_credit": prepare_german_credit,
     "adult": prepare_adult,
+    "bank_marketing": prepare_bank_marketing,
+    "cmc": prepare_cmc,
+    "credit_approval": prepare_credit_approval,
+    "heart_cleveland": prepare_heart_cleveland,
     "chess_kr_vs_kp": prepare_chess_kr_vs_kp,
 }
 
@@ -254,14 +360,20 @@ def main() -> None:
         "--datasets",
         nargs="+",
         choices=list(PREPARERS.keys()),
-        default=list(PREPARERS.keys()),
+        default=["german_credit", "adult", "bank_marketing", "cmc", "credit_approval", "heart_cleveland"],
         help="Datasets to preprocess.",
     )
     parser.add_argument(
         "--adult-sample-size",
         type=int,
-        default=10000,
+        default=20000,
         help="Stratified sample size for Adult dataset (<=0 keeps all 48842 rows).",
+    )
+    parser.add_argument(
+        "--bank-sample-size",
+        type=int,
+        default=15000,
+        help="Stratified sample size for Bank Marketing dataset (<=0 keeps all 45211 rows).",
     )
     parser.add_argument(
         "--seed",
@@ -276,6 +388,8 @@ def main() -> None:
     for dataset in args.datasets:
         if dataset == "adult":
             df, columns = prepare_adult(RAW_ROOT, sample_size=args.adult_sample_size, seed=args.seed)
+        elif dataset == "bank_marketing":
+            df, columns = prepare_bank_marketing(RAW_ROOT, sample_size=args.bank_sample_size, seed=args.seed)
         else:
             df, columns = PREPARERS[dataset](RAW_ROOT)
         summary = write_standard_dataset(dataset, df, columns, OUT_ROOT)

@@ -6,6 +6,7 @@ from __future__ import annotations
 import argparse
 from pathlib import Path
 import urllib.request
+import zipfile
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 RAW_ROOT = REPO_ROOT / "data" / "raw_data"
@@ -23,6 +24,21 @@ DATASET_FILES: dict[str, dict[str, str]] = {
     "chess_kr_vs_kp": {
         "kr-vs-kp.data": "https://archive.ics.uci.edu/ml/machine-learning-databases/chess/king-rook-vs-king-pawn/kr-vs-kp.data",
         "kr-vs-kp.names": "https://archive.ics.uci.edu/ml/machine-learning-databases/chess/king-rook-vs-king-pawn/kr-vs-kp.names",
+    },
+    "bank_marketing": {
+        "bank.zip": "https://archive.ics.uci.edu/ml/machine-learning-databases/00222/bank.zip",
+    },
+    "cmc": {
+        "cmc.data": "https://archive.ics.uci.edu/ml/machine-learning-databases/cmc/cmc.data",
+        "cmc.names": "https://archive.ics.uci.edu/ml/machine-learning-databases/cmc/cmc.names",
+    },
+    "credit_approval": {
+        "crx.data": "https://archive.ics.uci.edu/ml/machine-learning-databases/credit-screening/crx.data",
+        "crx.names": "https://archive.ics.uci.edu/ml/machine-learning-databases/credit-screening/crx.names",
+    },
+    "heart_cleveland": {
+        "processed.cleveland.data": "https://archive.ics.uci.edu/ml/machine-learning-databases/heart-disease/processed.cleveland.data",
+        "heart-disease.names": "https://archive.ics.uci.edu/ml/machine-learning-databases/heart-disease/heart-disease.names",
     },
 }
 
@@ -53,7 +69,12 @@ def main() -> None:
 
     for dataset in args.datasets:
         for filename, url in DATASET_FILES[dataset].items():
-            download_file(url, RAW_ROOT / dataset / filename, overwrite=args.overwrite)
+            dest = RAW_ROOT / dataset / filename
+            download_file(url, dest, overwrite=args.overwrite)
+            if filename.endswith(".zip"):
+                with zipfile.ZipFile(dest, "r") as zf:
+                    zf.extractall(dest.parent)
+                print(f"[unzip] {dest} -> {dest.parent}")
 
 
 if __name__ == "__main__":
