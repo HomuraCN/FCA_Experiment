@@ -18,6 +18,7 @@ from pathlib import Path
 from typing import Callable
 
 import pandas as pd
+from sklearn.model_selection import StratifiedShuffleSplit
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 RAW_ROOT = REPO_ROOT / "data" / "raw_data"
@@ -126,8 +127,8 @@ def prepare_german_credit(raw_root: Path) -> tuple[pd.DataFrame, list[str]]:
     return df, columns
 
 
-def prepare_adult(raw_root: Path) -> tuple[pd.DataFrame, list[str]]:
-    """UCI Adult Census Income: 48842 rows, drop fnlwgt & duplicate education_num, bin 4 continuous cols."""
+def prepare_adult(raw_root: Path, *, sample_size: int = 10000, seed: int = 42) -> tuple[pd.DataFrame, list[str]]:
+    """UCI Adult Census Income: stratified sample (default 10000 rows), drop fnlwgt & education_num, bin 4 continuous cols."""
     raw_cols = [
         "age",
         "workclass",
@@ -188,6 +189,11 @@ def prepare_adult(raw_root: Path) -> tuple[pd.DataFrame, list[str]]:
         "ge_50",
     )
     df["class"] = df["class"].map({"<=50K": "le_50k", ">50K": "gt_50k"})
+
+    if sample_size > 0 and sample_size < len(df):
+        splitter = StratifiedShuffleSplit(n_splits=1, train_size=sample_size, random_state=seed)
+        sample_idx, _ = next(splitter.split(df, df["class"]))
+        df = df.iloc[sorted(sample_idx)].reset_index(drop=True)
 
     kept_columns = [c for c in raw_cols if c not in {"fnlwgt", "education_num"}]
     return df, kept_columns
@@ -251,12 +257,27 @@ def main() -> None:
         default=list(PREPARERS.keys()),
         help="Datasets to preprocess.",
     )
+    parser.add_argument(
+        "--adult-sample-size",
+        type=int,
+        default=10000,
+        help="Stratified sample size for Adult dataset (<=0 keeps all 48842 rows).",
+    )
+    parser.add_argument(
+        "--seed",
+        type=int,
+        default=42,
+        help="Random seed for stratified sampling.",
+    )
     args = parser.parse_args()
 
     OUT_ROOT.mkdir(parents=True, exist_ok=True)
     summaries: list[dict[str, str | int]] = []
     for dataset in args.datasets:
-        df, columns = PREPARERS[dataset](RAW_ROOT)
+        if dataset == "adult":
+            df, columns = prepare_adult(RAW_ROOT, sample_size=args.adult_sample_size, seed=args.seed)
+        else:
+            df, columns = PREPARERS[dataset](RAW_ROOT)
         summary = write_standard_dataset(dataset, df, columns, OUT_ROOT)
         summaries.append(summary)
         print(
