@@ -1,0 +1,43 @@
+{
+  "config": {
+    "dataset": "nursery",
+    "input_dir": "C:\\Users\\WSQ\\code\\fca_work\\FCA_Experiment\\data\\fca_generated_inputs\\nursery_input",
+    "output_dir": "C:\\Users\\WSQ\\code\\fca_work\\FCA_Experiment\\data\\fca_experiment_outputs_scheme_b",
+    "experiment": "15_3_bipartite_pos_only_cpe",
+    "hidden_channels": 32,
+    "heads": 4,
+    "learning_rate": 0.005,
+    "weight_decay": 0.0005,
+    "epochs": 150,
+    "dropout": 0.5,
+    "seed": 1,
+    "log_every": 1,
+    "cpe_profile_bins": 8,
+    "threshold_pos": 128.0,
+    "threshold_neg": 5000.0,
+    "topk": 32,
+    "edge_tiebreak": "intent",
+    "class_weights": "none",
+    "device": "cuda",
+    "concept_feature_mode": "cpe"
+  },
+  "result": {
+    "dataset": "nursery",
+    "experiment": "15_3_bipartite_pos_only_cpe",
+    "topk": 32,
+    "seed": 1,
+    "final_train_acc": 0.9423868312757202,
+    "final_val_acc": 0.9425154320987654,
+    "final_test_acc": 0.941358024691358,
+    "final_test_macro_f1": 0.9121330290588883,
+    "best_val_acc": 0.9436728395061729,
+    "best_val_epoch": 147,
+    "test_acc_at_best_val": 0.941358024691358,
+    "test_macro_f1_at_best_val": 0.909795146599534,
+    "best_test_acc": 0.9440586419753086,
+    "best_test_epoch": 133,
+    "log_dir": "C:\\Users\\WSQ\\code\\fca_work\\FCA_Experiment\\data\\fca_experiment_outputs_scheme_b\\nursery_output\\runs\\nursery_15_3_bipartite_pos_only_cpe_topk32_20261212-171724",
+    "epoch_metrics_path": "C:\\Users\\WSQ\\code\\fca_work\\FCA_Experiment\\data\\fca_experiment_outputs_scheme_b\\nursery_output\\runs\\nursery_15_3_bipartite_pos_only_cpe_topk32_20261212-171724\\epoch_metrics.csv",
+    "result_json_path": "C:\\Users\\WSQ\\code\\fca_work\\FCA_Experiment\\data\\fca_experiment_outputs_scheme_b\\nursery_output\\results\\nursery_15_3_bipartite_pos_only_cpe_topk32_20261212-171724.json"
+  }
+}
