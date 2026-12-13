@@ -1,0 +1,43 @@
+{
+  "config": {
+    "dataset": "tic_tac_toe",
+    "input_dir": "C:\\Users\\WSQ\\code\\fca_work\\FCA_Experiment\\data\\fca_generated_inputs\\tic_tac_toe_input",
+    "output_dir": "C:\\Users\\WSQ\\code\\fca_work\\FCA_Experiment\\data\\fca_experiment_outputs_final",
+    "experiment": "pos_only_cpe4",
+    "hidden_channels": 32,
+    "heads": 4,
+    "learning_rate": 0.005,
+    "weight_decay": 0.0005,
+    "epochs": 150,
+    "dropout": 0.5,
+    "seed": 2,
+    "log_every": 1,
+    "cpe_profile_bins": 8,
+    "threshold_pos": 128.0,
+    "threshold_neg": 5000.0,
+    "topk": 32,
+    "edge_tiebreak": "intent",
+    "class_weights": "none",
+    "device": "cuda",
+    "concept_feature_mode": "scalar4"
+  },
+  "result": {
+    "dataset": "tic_tac_toe",
+    "experiment": "pos_only_cpe4",
+    "topk": 32,
+    "seed": 2,
+    "final_train_acc": 0.9843205574912892,
+    "final_val_acc": 0.9738219895287958,
+    "final_test_acc": 0.9896373056994818,
+    "final_test_macro_f1": 0.9888593858231356,
+    "best_val_acc": 0.9842931937172775,
+    "best_val_epoch": 54,
+    "test_acc_at_best_val": 0.9896373056994818,
+    "test_macro_f1_at_best_val": 0.9888593858231356,
+    "best_test_acc": 0.9948186528497409,
+    "best_test_epoch": 89,
+    "log_dir": "C:\\Users\\WSQ\\code\\fca_work\\FCA_Experiment\\data\\fca_experiment_outputs_final\\tic_tac_toe_output\\runs\\tic_tac_toe_pos_only_cpe4_topk32_20261213-190305",
+    "epoch_metrics_path": "C:\\Users\\WSQ\\code\\fca_work\\FCA_Experiment\\data\\fca_experiment_outputs_final\\tic_tac_toe_output\\runs\\tic_tac_toe_pos_only_cpe4_topk32_20261213-190305\\epoch_metrics.csv",
+    "result_json_path": "C:\\Users\\WSQ\\code\\fca_work\\FCA_Experiment\\data\\fca_experiment_outputs_final\\tic_tac_toe_output\\results\\tic_tac_toe_pos_only_cpe4_topk32_20261213-190305.json"
+  }
+}
